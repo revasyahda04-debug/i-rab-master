@@ -30,7 +30,7 @@ function Arabic({ children, className = '' }: { children: string; className?: st
 }
 
 function App() {
-  const [progress, setProgress] = useProgress()
+  const progress = useProgress()
   const [mobileOpen, setMobileOpen] = useState(false)
   const nav = [
     { to: '/', label: 'Beranda', icon: Home },
