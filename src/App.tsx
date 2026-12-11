@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { BookOpen, Brain, ChartNoAxesColumnIncreasing, Check, ChevronLeft, ChevronRight, CircleHelp, Compass, Crown, Gamepad2, GraduationCap, Home, Lightbulb, Menu, NotebookPen, Play, Search, Sparkles, Target, Trophy, X, RotateCcw } from 'lucide-react'
 import { exercises, lessons, levels } from './data'
+import { gameBanks, gameLabels } from './gameData'
+import type { GameMode } from './gameData'
 import type { Exercise } from './types'
 
-type Progress = { xp: number; completed: number[]; best: Record<number, number>; badges: string[] }
+type Progress = { xp: number; completed: number[]; best: Record<number, number>; badges: string[]; gamesPlayed: number; gameBest: Record<string, number> }
 const KEY = 'irab-master-progress-v1'
-const initial: Progress = { xp: 0, completed: [], best: {}, badges: [] }
+const initial: Progress = { xp: 0, completed: [], best: {}, badges: [], gamesPlayed: 0, gameBest: {} }
 
 function useProgress() {
   const [progress, setProgress] = useState<Progress>(() => {
-    try { return { ...initial, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return initial }
+    try { const saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; return { ...initial, ...saved, gameBest: { ...initial.gameBest, ...(saved.gameBest || {}) } } } catch { return initial }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(progress)) }, [progress])
   const finish = (id: number, score: number) => setProgress(p => {
@@ -19,10 +21,16 @@ function useProgress() {
     const best = { ...p.best, [id]: Math.max(p.best[id] || 0, score) }
     const xp = p.xp + (p.completed.includes(id) ? 5 : Math.max(10, score))
     const badges = [...new Set([...p.badges, ...(completed.length >= 1 ? ['Langkah Pertama'] : []), ...(completed.length >= 3 ? ['Penjelajah Nahwu'] : []), ...(completed.length >= 10 ? ['Master I’rab'] : [])])]
-    return { xp, completed, best, badges }
+    return { ...p, xp, completed, best, badges }
   })
+  const finishGame = (id: string, score: number) => setProgress(p => ({
+    ...p,
+    xp: p.xp + Math.max(5, Math.round(score / 5)),
+    gamesPlayed: (p.gamesPlayed || 0) + 1,
+    gameBest: { ...(p.gameBest || {}), [id]: Math.max(p.gameBest?.[id] || 0, score) },
+  }))
   const reset = () => setProgress(initial)
-  return { progress, finish, reset }
+  return { progress, finish, finishGame, reset }
 }
 
 function Arabic({ children, className = '' }: { children: string; className?: string }) {
@@ -56,8 +64,9 @@ function App() {
         <Route path="/laboratorium" element={<Lab/>}/>
         <Route path="/latihan" element={<Levels progress={progress.progress}/>}/>
         <Route path="/latihan/:id" element={<ExercisePage progress={progress.progress} finish={progress.finish}/>}/>
-        <Route path="/game" element={<Games finish={progress.finish}/>}/>
+        <Route path="/game" element={<Games finish={progress.finishGame}/>}/>
         <Route path="/progres" element={<ProgressPage progress={progress.progress} reset={progress.reset}/>}/>
+        <Route path="/statistik" element={<ProgressPage progress={progress.progress} reset={progress.reset}/>}/>
         <Route path="*" element={<HomePage progress={progress.progress}/>}/>
       </Routes></div>
       <footer>© 2026 IRAB MASTER <span>Platform belajar Nahwu dan I’rab interaktif</span></footer>
@@ -94,11 +103,25 @@ function Stat({icon,label,value,tone}:{icon:React.ReactNode;label:string;value:s
 function Materials(){
   const [search,setSearch]=useState('')
   const [active,setActive]=useState<number|null>(null)
-  const filtered=lessons.filter(l=>(l.title+' '+l.body).toLowerCase().includes(search.toLowerCase()))
-  return <div className="page-content"><PageTitle eyebrow="PERPUSTAKAAN ILMU" title="Materi Nahwu" desc="Pelajari konsep Nahwu dari fondasi dasar hingga kaidah lanjutan. Setiap materi dilengkapi ringkasan, pokok kaidah, dan contoh."/>
+  const filtered=lessons.filter(l=>(l.title+' '+l.body+' '+l.explanation+' '+l.points.join(' ')+' '+l.rules.join(' ')).toLowerCase().includes(search.toLowerCase()))
+  return <div className="page-content"><PageTitle eyebrow="PERPUSTAKAAN ILMU" title="Materi Nahwu" desc="Pelajari konsep Nahwu dari fondasi dasar hingga kaidah lanjutan. Setiap topik dilengkapi uraian, kaidah inti, langkah analisis, kesalahan umum, dan contoh."/>
     <div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="Cari materi atau istilah..." value={search} onChange={e=>setSearch(e.target.value)}/></div><span className="result-count">{filtered.length} materi</span></div>
-    <div className="lesson-list">{filtered.map((l,i)=><article className={`lesson-card ${active===i?'expanded':''}`} key={l.title}><button className="lesson-head" onClick={()=>setActive(active===i?null:i)}><div className="lesson-number">{String(i+1).padStart(2,'0')}</div><div className="lesson-main"><div className="lesson-meta"><span>{l.category}</span><span>•</span><span>Materi inti</span></div><h3>{l.title}</h3><p>{l.body.slice(0,115)}...</p></div><div className="expand-icon">{active===i?<X size={17}/>:<ChevronDownIcon/>}</div></button>{active===i&&<div className="lesson-detail"><p>{l.body}</p><h4>Pokok pembahasan</h4><ul>{l.points.map(p=><li key={p}>{p}</li>)}</ul><div className="example-box"><small>CONTOH I’RAB</small><Arabic>{l.example.split(' — ')[0]}</Arabic><p>{l.example.split(' — ')[1]}</p></div></div>}</article>)}</div>
-    <div className="notice"><Lightbulb size={19}/><p><b>Tips belajar:</b> Pahami fungsi suatu unsur dalam kalimat, bukan hanya menghafal tanda akhirnya. Hubungkan setiap kaidah dengan contoh pemakaian.</p></div>
+    <div className="lesson-list">{filtered.map((l,i)=><article className={`lesson-card ${active===i?'expanded':''}`} key={l.title}>
+      <button className="lesson-head" onClick={()=>setActive(active===i?null:i)}>
+        <div className="lesson-number">{String(i+1).padStart(2,'0')}</div>
+        <div className="lesson-main"><div className="lesson-meta"><span>{l.category}</span><span>•</span><span>Materi pembelajaran</span></div><h3>{l.title}</h3><p>{l.body.slice(0,145)}...</p></div>
+        <div className="expand-icon">{active===i?<X size={17}/>:<ChevronDownIcon/>}</div>
+      </button>
+      {active===i&&<div className="lesson-detail">
+        <h4>Penjelasan materi</h4><p>{l.explanation}</p>
+        <h4>Pokok pembahasan</h4><ul>{l.points.map(p=><li key={p}>{p}</li>)}</ul>
+        <h4>Kaidah penting</h4><ul>{l.rules.map(p=><li key={p}>{p}</li>)}</ul>
+        <h4>Langkah menganalisis</h4><ol>{l.steps.map(p=><li key={p}>{p}</li>)}</ol>
+        <h4>Kesalahan yang perlu dihindari</h4><ul>{l.mistakes.map(p=><li key={p}>{p}</li>)}</ul>
+        <div className="example-box"><small>CONTOH I’RAB</small><Arabic>{l.example.split(' — ')[0]}</Arabic><p>{l.example.split(' — ')[1]}</p></div>
+      </div>}
+    </article>)}</div>
+    <div className="notice"><Lightbulb size={19}/><p><b>Tips belajar:</b> Pahami fungsi suatu unsur dalam kalimat, bukan hanya menghafal tanda akhirnya. Hubungkan setiap kaidah dengan contoh pemakaian. Materi lanjutan sebaiknya dipelajari setelah memahami jenis kata dan tanda i’rab dasar.</p></div>
   </div>
 }
 function ChevronDownIcon(){return <ChevronRight size={18}/>}
@@ -137,25 +160,111 @@ function ExercisePage({progress,finish}:{progress:Progress;finish:(id:number,sco
 }
 function useParamsSafe(){return {id:window.location.pathname.split('/').pop() || '1'}}
 
-function Games({finish}:{finish:(id:number,score:number)=>void}){
-  const [mode,setMode]=useState<'guess'|'order'|'detective'|'timer'>('guess')
-  const [choice,setChoice]=useState('')
-  const [checked,setChecked]=useState(false)
+function Games({finish}:{finish:(id:string,score:number)=>void}){
+  const [mode,setMode]=useState<GameMode>('guess')
+  const [index,setIndex]=useState(0)
+  const [selected,setSelected]=useState<number|null>(null)
   const [order,setOrder]=useState<string[]>([])
-  const [seconds,setSeconds]=useState(30)
-  const [started,setStarted]=useState(false)
-  const question={word:'الطَّالِبُ',sentence:'جَاءَ الطَّالِبُ إِلَى المَدْرَسَةِ',answer:'Marfu’'}
-  const reset=()=>{setChoice('');setChecked(false);setOrder([]);setSeconds(30);setStarted(false)}
-  useEffect(()=>{if(!started||seconds<=0)return;const t=setTimeout(()=>setSeconds(s=>s-1),1000);return()=>clearTimeout(t)},[started,seconds])
-  const modes=[['guess','Tebak Kedudukan'],['order','Susun Kalimat'],['detective','Detektif I’rab'],['timer','Tantangan Waktu']] as const
-  return <div className="page-content"><PageTitle eyebrow="BELAJAR SAMBIL BERMAIN" title="Game Edukatif" desc="Uji ketelitian dan pemahaman kaidah melalui permainan singkat. Kumpulkan pengalaman dari setiap tantangan."/>
-    <div className="game-tabs">{modes.map(([id,label])=><button className={mode===id?'active':''} key={id} onClick={()=>{setMode(id);reset()}}>{label}</button>)}</div>
-    <div className="game-stage panel"><div className="game-stage-head"><div className="game-icon"><Gamepad2 size={22}/></div><div><div className="eyebrow">MINI GAME</div><h2>{modes.find(m=>m[0]===mode)?.[1]}</h2></div><span className="tiny-tag">LATIHAN</span></div>
-      {mode==='guess'&&<div className="game-content"><p className="game-instruction">Tentukan kedudukan kata yang ditandai dalam kalimat berikut.</p><div className="sentence-board"><div className="sentence-arabic"><Arabic>{question.sentence}</Arabic></div></div><div className="target-word"><small>KATA YANG DITANYAKAN</small><Arabic>{question.word}</Arabic></div><div className="choice-grid">{['Marfu’','Manshub','Majrur','Majzum'].map(o=><button className={choice===o?'chosen':''} onClick={()=>{setChoice(o);setChecked(false)}} key={o}>{o}</button>)}</div><button className="btn btn-primary" disabled={!choice} onClick={()=>setChecked(true)}>Periksa pilihan</button>{checked&&<div className={`game-feedback ${choice===question.answer?'good':'bad'}`}>{choice===question.answer?'Tepat! الطَّالِبُ adalah fa’il yang marfu’ dengan dhammah.':'Belum tepat. الطَّالِبُ adalah fa’il dari جَاءَ, sehingga hukumnya marfu’.'}</div>}</div>}
-      {mode==='order'&&<div className="game-content"><p className="game-instruction">Susun kata berikut menjadi kalimat yang benar.</p><div className="target-word"><small>KATA TERSEDIA — KLIK SESUAI URUTAN</small><div className="word-bank">{['الطَّالِبُ','الدَّرْسَ','قَرَأَ'].filter(w=>!order.includes(w)).map(w=><button onClick={()=>setOrder(o=>[...o,w])} key={w}><Arabic>{w}</Arabic></button>)}</div></div><div className="order-result"><small>HASIL SUSUNAN</small><Arabic>{order.join(' ')||'—'}</Arabic></div><div className="button-row"><button className="btn btn-soft" onClick={()=>setOrder([])}>Ulangi</button><button className="btn btn-primary" onClick={()=>setChecked(true)}>Periksa susunan</button></div>{checked&&<div className={`game-feedback ${order.join(' ')==='قَرَأَ الطَّالِبُ الدَّرْسَ'?'good':'bad'}`}>{order.join(' ')==='قَرَأَ الطَّالِبُ الدَّرْسَ'?'Benar! Fi’il, fa’il, lalu maf’ul bih.':'Susunan target: قَرَأَ الطَّالِبُ الدَّرْسَ'}</div>}</div>}
-      {mode==='detective'&&<div className="game-content"><p className="game-instruction">Temukan kesalahan i’rab pada kalimat berikut.</p><div className="sentence-board"><div className="sentence-arabic"><Arabic>إِنَّ الطَّالِبُ مُجْتَهِدٌ</Arabic></div></div><div className="target-word"><small>APA KESALAHANNYA?</small><p>Perhatikan isim setelah إِنَّ.</p></div><div className="choice-grid one"><button className={choice==='a'?'chosen':''} onClick={()=>{setChoice('a');setChecked(false)}}>الطَّالِبُ seharusnya manshub</button><button className={choice==='b'?'chosen':''} onClick={()=>{setChoice('b');setChecked(false)}}>مُجْتَهِدٌ seharusnya majrur</button></div><button className="btn btn-primary" disabled={!choice} onClick={()=>setChecked(true)}>Ungkap jawaban</button>{checked&&<div className="game-feedback good">Benar: إِنَّ menashabkan isimnya. Bentuk yang tepat adalah إِنَّ الطَّالِبَ مُجْتَهِدٌ.</div>}</div>}
-      {mode==='timer'&&<div className="game-content timer-game"><div className="timer-number">{seconds}<small>detik</small></div><p className="game-instruction">{seconds===0?'Waktu habis! Tekan mulai untuk mengulang.':'Jawab secepat mungkin: apa i’rab الْكِتَابَ dalam قَرَأَ الطَّالِبُ الْكِتَابَ؟'}</p><div className="choice-grid">{['Fa’il','Maf’ul bih','Mubtada’','Khabar'].map(o=><button className={choice===o?'chosen':''} onClick={()=>setChoice(o)} key={o}>{o}</button>)}</div><button className="btn btn-primary" onClick={()=>{if(!started){setStarted(true);setSeconds(30)}else if(choice==='Maf’ul bih'){setChecked(true);setStarted(false)}else{setChoice('');setChecked(false)}}}>{started?'Kirim jawaban':'Mulai tantangan'}</button>{checked&&<div className="game-feedback good">Tepat! الْكِتَابَ adalah maf’ul bih manshub.</div>}</div>}
-    </div><div className="game-footnote"><Sparkles size={17}/><p>Game ini merupakan latihan demonstrasi. Bank tantangan dapat diperluas dengan variasi struktur dan tingkat kesulitan.</p></div>
+  const [checked,setChecked]=useState(false)
+  const [lastCorrect,setLastCorrect]=useState(false)
+  const [score,setScore]=useState(0)
+  const [seconds,setSeconds]=useState(90)
+  const [started,setStarted]=useState(true)
+  const [finished,setFinished]=useState(false)
+  const finishGuard=useRef(false)
+  const current=gameBanks[mode][index]
+  const isOrder=mode==='order'
+  const correctAnswer=current.answerIndex ?? -1
+
+  const completeGame=()=>{
+    if(finishGuard.current)return
+    finishGuard.current=true
+    setFinished(true)
+    finish(mode,score*10)
+  }
+  const resetGame=(nextMode:GameMode=mode)=>{
+    finishGuard.current=false
+    setMode(nextMode)
+    setIndex(0)
+    setSelected(null)
+    setOrder([])
+    setChecked(false)
+    setLastCorrect(false)
+    setScore(0)
+    setSeconds(90)
+    setStarted(nextMode!=='timer')
+    setFinished(false)
+  }
+  const checkAnswer=()=>{
+    if(checked || (mode==='timer'&&!started))return
+    const correct=isOrder
+      ? order.join(' ')===(current.answerWords||[]).join(' ')
+      : selected===correctAnswer
+    setLastCorrect(correct)
+    setChecked(true)
+    if(correct)setScore(s=>s+1)
+  }
+  const nextQuestion=()=>{
+    if(index===gameBanks[mode].length-1){completeGame();return}
+    setIndex(i=>i+1)
+    setSelected(null)
+    setOrder([])
+    setChecked(false)
+    setLastCorrect(false)
+  }
+
+  useEffect(()=>{
+    if(mode!=='timer'||!started||finished||seconds<=0)return
+    const timer=window.setTimeout(()=>setSeconds(s=>Math.max(0,s-1)),1000)
+    return ()=>window.clearTimeout(timer)
+  },[mode,started,finished,seconds])
+
+  useEffect(()=>{
+    if(mode==='timer'&&started&&seconds===0&&!finished)completeGame()
+  },[mode,started,seconds,finished,score])
+
+  const modes:GameMode[]=['guess','order','detective','timer']
+  const xpEarned=Math.max(5,score*2)
+  const answerText=isOrder?(current.answerWords||[]).join(' '):(current.options||[])[correctAnswer]
+
+  return <div className="page-content"><PageTitle eyebrow="BELAJAR SAMBIL BERMAIN" title="Game Edukatif" desc="Setiap permainan berisi 10 soal. Jawab satu per satu, baca pembahasannya, dan kumpulkan XP untuk meningkatkan progres belajar."/>
+    <div className="game-tabs">{modes.map(id=><button className={mode===id?'active':''} key={id} onClick={()=>resetGame(id)}>{gameLabels[id]}</button>)}</div>
+    <div className="game-stage panel">
+      <div className="game-stage-head"><div className="game-icon"><Gamepad2 size={22}/></div><div><div className="eyebrow">BANK SOAL • 10 PERTANYAAN</div><h2>{gameLabels[mode]}</h2></div><span className="tiny-tag">{mode==='timer'?'90 DETIK':'10 SOAL'}</span></div>
+      {!finished?<div className="game-content game-quiz">
+        <div className="game-quiz-meta"><span>SOAL {index+1} DARI 10</span><b>Skor sementara: {score}/10</b></div>
+        <div className="game-progress-track"><span style={{width:`${((index+(checked?1:0))/10)*100}%`}}/></div>
+        {mode==='timer'&&<div className={`game-clock ${seconds<=15?'urgent':''}`}><span>{seconds}</span> detik tersisa</div>}
+        {mode==='timer'&&!started&&<div className="timer-start-note"><p>Siapkan dirimu. Tantangan ini berisi 10 soal dengan batas waktu 90 detik.</p><button className="btn btn-primary" onClick={()=>setStarted(true)}>Mulai tantangan <Play size={15}/></button></div>}
+        {current.sentence&&<div className="sentence-board"><div className="sentence-label">{mode==='detective'?'KALIMAT YANG PERLU DIPERIKSA':'PERHATIKAN KALIMAT'}</div><div className="sentence-arabic"><Arabic>{current.sentence}</Arabic></div>{current.translation&&<p>{current.translation}</p>}</div>}
+        {current.target&&<div className="target-word"><small>KATA YANG DITANYAKAN</small><Arabic>{current.target}</Arabic></div>}
+        <p className="game-instruction">{current.prompt}</p>
+        {isOrder?<div className="order-game-area">
+          <div className="target-word"><small>PILIH KATA SESUAI URUTAN KALIMAT</small><div className="word-bank">{(current.words||[]).filter(w=>!order.includes(w)).map(w=><button disabled={checked||!started} onClick={()=>setOrder(o=>[...o,w])} key={w}><Arabic>{w}</Arabic></button>)}</div></div>
+          <div className="order-result"><small>URUTAN PILIHANMU</small><Arabic>{order.join(' ')||'—'}</Arabic></div>
+          <button className="btn btn-soft" disabled={checked||order.length===0} onClick={()=>setOrder([])}>Kosongkan susunan</button>
+        </div>:<div className={`choice-grid ${mode==='detective'?'one':''}`}>
+          {(current.options||[]).map((option,i)=><button disabled={checked|| (mode==='timer'&&!started)} className={selected===i?'chosen':''} onClick={()=>setSelected(i)} key={option}>{option}</button>)}
+        </div>}
+        {!checked?<button className="btn btn-primary" disabled={(isOrder?order.length!==(current.words||[]).length:selected===null)||(mode==='timer'&&!started)} onClick={checkAnswer}>Periksa jawaban <Check size={16}/></button>:<div className={`game-feedback ${lastCorrect?'good':'bad'}`}>
+          <b>{lastCorrect?'Tepat! Jawabanmu benar.':'Belum tepat. Pelajari jawaban yang benar berikut.'}</b>
+          {mode==='detective'&&current.correctDisplay&&<p className="corrected-arabic"><Arabic>{current.correctDisplay}</Arabic></p>}
+          {isOrder&&<p className="corrected-arabic"><Arabic>{answerText}</Arabic></p>}
+          {!isOrder&&mode!=='detective'&&<p><b>Jawaban:</b> {answerText}</p>}
+          <p>{current.explanation}</p>
+        </div>}
+        {checked&&<button className="btn btn-primary game-next-btn" onClick={nextQuestion}>{index===9?'Lihat hasil akhir':'Soal berikutnya'} <ChevronRight size={16}/></button>}
+      </div>:<div className="game-result">
+        <div className="game-result-medal"><Trophy size={34}/></div>
+        <div className="eyebrow">PERMAINAN SELESAI</div>
+        <h2>{score>=8?'Hebat! Pemahamanmu kuat.':score>=5?'Bagus, terus tingkatkan!':'Terus berlatih, kamu pasti bisa!'}</h2>
+        <div className="game-final-score">{score}<small>/10</small></div>
+        <p>Kamu menjawab benar {score} dari 10 soal ({score*10}%). {mode==='timer'&&seconds===0?'Waktu 90 detik telah habis.':'Semua pertanyaan telah diselesaikan.'}</p>
+        <div className="game-result-stats"><div><b>{xpEarned} XP</b><small>XP diperoleh</small></div><div><b>{score*10}/100</b><small>Nilai permainan</small></div></div>
+        <button className="btn btn-primary" onClick={()=>resetGame(mode)}><RotateCcw size={15}/> Main lagi</button>
+      </div>}
+    </div>
+    <div className="game-footnote"><Sparkles size={17}/><p>Setiap game memiliki 10 soal dan pembahasan. Hasil terbaik dan XP disimpan di progres lokal browser yang digunakan.</p></div>
   </div>
 }
 
@@ -164,6 +273,7 @@ function ProgressPage({progress,reset}:{progress:Progress;reset:()=>void}){
   return <div className="page-content"><PageTitle eyebrow="CATATAN PERJALANAN" title="Progres Belajar" desc="Pantau perkembangan, pencapaian, dan hasil tantanganmu. Data tersimpan secara lokal pada browser ini."/>
     <div className="stats-grid"><Stat icon={<Sparkles/>} label="Total XP" value={String(progress.xp)} tone="gold"/><Stat icon={<Target/>} label="Level selesai" value={`${progress.completed.length}/10`} tone="green"/><Stat icon={<Trophy/>} label="Badge diperoleh" value={String(progress.badges.length)} tone="purple"/><Stat icon={<ChartNoAxesColumnIncreasing/>} label="Latihan tercatat" value={String(Object.keys(progress.best).length)} tone="blue"/></div>
     <div className="home-grid"><section className="panel"><div className="panel-heading"><div><h3>Perjalanan level</h3><p>Riwayat penyelesaian tantangan.</p></div></div>{levels.map((l,i)=><div className="progress-level" key={l[0]}><div className={`level-dot ${progress.completed.includes(i+1)?'done':''}`}>{progress.completed.includes(i+1)?<Check size={14}/>:i+1}</div><div className="level-info"><b>{l[0]}</b><small>{l[1]}</small></div><span className="level-status">{progress.completed.includes(i+1)?`Nilai terbaik ${progress.best[i+1]??0}`:'Belum selesai'}</span></div>)}</section><section className="panel achievement-panel"><div className="continue-icon"><Trophy size={24}/></div><h3>Lencana pencapaian</h3>{['Langkah Pertama','Penjelajah Nahwu','Master I’rab'].map((b,i)=><div className={`badge-row ${progress.badges.includes(b)?'earned':''}`} key={b}><div className="badge-medal">{i===0?'✦':i===1?'◆':'★'}</div><div><b>{b}</b><small>{['Selesaikan latihan pertama','Selesaikan tiga latihan','Selesaikan sepuluh level'][i]}</small></div><span>{progress.badges.includes(b)?'Didapat':'Belum'}</span></div>)}<div className="reset-area"><button className="btn btn-outline-dark" onClick={()=>setConfirm(true)}><RotateCcw size={15}/> Reset progres</button>{confirm&&<div className="confirm-box"><p>Hapus semua skor dan progres lokal?</p><button onClick={()=>{reset();setConfirm(false)}}>Ya, reset</button><button onClick={()=>setConfirm(false)}>Batal</button></div>}</div></section></div>
+    <section className="panel game-record-panel"><div className="panel-heading"><div><h3>Rekor game edukatif</h3><p>Nilai terbaik dari setiap permainan yang telah diselesaikan.</p></div><span className="tiny-tag">{progress.gamesPlayed||0} PERMAINAN</span></div><div className="game-record-grid">{(['guess','order','detective','timer'] as GameMode[]).map(id=><div className="game-record-item" key={id}><span>{gameLabels[id]}</span><b>{progress.gameBest?.[id]!==undefined?`${progress.gameBest[id]}/100`:'Belum dimainkan'}</b></div>)}</div></section>
     <div className="notice"><Lightbulb size={19}/><p>Progres disimpan menggunakan LocalStorage. Data tidak tersinkron ke perangkat lain dan dapat hilang jika data situs pada browser dihapus.</p></div>
   </div>
 }

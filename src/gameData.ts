@@ -1,0 +1,72 @@
+export type GameMode = 'guess' | 'order' | 'detective' | 'timer'
+
+export type GameQuestion = {
+  prompt: string
+  sentence?: string
+  target?: string
+  options?: string[]
+  answerIndex?: number
+  explanation: string
+  correctDisplay?: string
+  words?: string[]
+  answerWords?: string[]
+  translation?: string
+}
+
+export const gameLabels: Record<GameMode, string> = {
+  guess: 'Tebak Kedudukan',
+  order: 'Susun Kalimat',
+  detective: 'Detektif I’rab',
+  timer: 'Tantangan Waktu',
+}
+
+export const gameBanks: Record<GameMode, GameQuestion[]> = {
+  guess: [
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'جَاءَ الطَّالِبُ إِلَى الفَصْلِ', target: 'الطَّالِبُ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 0, explanation: 'الطَّالِبُ adalah fa’il (pelaku) dari جَاءَ. Fa’il berstatus marfu’ dan pada isim mufrad tanda aslinya dhammah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'رَأَيْتُ الطَّالِبَ فِي السَّاحَةِ', target: 'الطَّالِبَ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'الطَّالِبَ adalah maf’ul bih, yaitu orang yang dilihat. Maf’ul bih berstatus manshub dengan tanda fathah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'مَرَرْتُ بِالطَّالِبِ', target: 'الطَّالِبِ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 2, explanation: 'الطَّالِبِ didahului huruf jar بِ, sehingga menjadi isim majrur. Tanda aslinya kasrah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'لَمْ يَكْتُبْ خَالِدٌ الوَاجِبَ', target: 'يَكْتُبْ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 3, explanation: 'يَكْتُبْ adalah fi’il mudhari’ yang didahului لَمْ. لَمْ merupakan amil jazm, sehingga fi’il mudhari’ menjadi majzum dengan sukun.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'المُعَلِّمُ حَاضِرٌ فِي الفَصْلِ', target: 'المُعَلِّمُ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 0, explanation: 'المُعَلِّمُ adalah mubtada’ dalam jumlah ismiyah. Hukum asal mubtada’ adalah marfu’ dengan dhammah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'إِنَّ العِلْمَ نَافِعٌ', target: 'العِلْمَ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'العِلْمَ adalah isim إِنَّ. إِنَّ dan saudara-saudaranya menashabkan isimnya, sehingga tandanya fathah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'كَانَ الجَوُّ مُعْتَدِلًا', target: 'مُعْتَدِلًا', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'مُعْتَدِلًا adalah khabar كَانَ. Khabar kāna berstatus manshub, pada contoh ini dengan fathah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'لَنْ أُهْمِلَ وَاجِبِي', target: 'أُهْمِلَ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'أُهْمِلَ adalah fi’il mudhari’ yang didahului لَنْ. لَنْ menashabkan fi’il mudhari’, sehingga tandanya fathah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'الكِتَابُ عَلَى المَكْتَبِ', target: 'المَكْتَبِ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 2, explanation: 'المَكْتَبِ didahului عَلَى yang merupakan huruf jar. Karena itu isim tersebut majrur dengan kasrah.' },
+    { prompt: 'Tentukan hukum i’rab kata yang ditandai.', sentence: 'لِيَجْتَهِدْ الطَّالِبُ فِي دِرَاسَتِهِ', target: 'يَجْتَهِدْ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 3, explanation: 'يَجْتَهِدْ didahului لَامُ الأَمْرِ (lam perintah), yang menjazmkan fi’il mudhari’. Tanda jazm pada contoh ini adalah sukun.' },
+  ],
+  order: [
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Siswa membaca buku”.', words: ['الكِتَابَ', 'قَرَأَ', 'الطَّالِبُ'], answerWords: ['قَرَأَ', 'الطَّالِبُ', 'الكِتَابَ'], translation: 'Siswa membaca buku.', explanation: 'قَرَأَ adalah fi’il, الطَّالِبُ adalah fa’il marfu’, dan الكِتَابَ adalah maf’ul bih manshub.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Fatimah menulis pelajaran”.', words: ['الدَّرْسَ', 'كَتَبَتْ', 'فَاطِمَةُ'], answerWords: ['كَتَبَتْ', 'فَاطِمَةُ', 'الدَّرْسَ'], translation: 'Fatimah menulis pelajaran.', explanation: 'كَتَبَتْ adalah fi’il madhi, فَاطِمَةُ adalah fa’il marfu’, dan الدَّرْسَ adalah maf’ul bih manshub.' },
+    { prompt: 'Susun kata menjadi jumlah ismiyah yang berarti “Ilmu adalah cahaya”.', words: ['نُورٌ', 'العِلْمُ'], answerWords: ['العِلْمُ', 'نُورٌ'], translation: 'Ilmu adalah cahaya.', explanation: 'العِلْمُ menjadi mubtada’ marfu’ dan نُورٌ menjadi khabar marfu’. Keduanya membentuk jumlah ismiyah.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Anak laki-laki pergi ke sekolah”.', words: ['إِلَى', 'المَدْرَسَةِ', 'ذَهَبَ', 'الوَلَدُ'], answerWords: ['ذَهَبَ', 'الوَلَدُ', 'إِلَى', 'المَدْرَسَةِ'], translation: 'Anak laki-laki pergi ke sekolah.', explanation: 'ذَهَبَ adalah fi’il, الوَلَدُ adalah fa’il marfu’, dan المَدْرَسَةِ majrur karena didahului إِلَى.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Anak itu minum air”.', words: ['المَاءَ', 'شَرِبَ', 'الطِّفْلُ'], answerWords: ['شَرِبَ', 'الطِّفْلُ', 'المَاءَ'], translation: 'Anak itu minum air.', explanation: 'الطِّفْلُ menjadi fa’il marfu’, sedangkan المَاءَ menjadi maf’ul bih manshub.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Sesungguhnya guru itu tulus”.', words: ['مُخْلِصٌ', 'إِنَّ', 'المُعَلِّمَ'], answerWords: ['إِنَّ', 'المُعَلِّمَ', 'مُخْلِصٌ'], translation: 'Sesungguhnya guru itu tulus.', explanation: 'إِنَّ menashabkan isimnya: المُعَلِّمَ. Khabarnya مُخْلِصٌ tetap marfu’.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Cuaca itu indah”.', words: ['جَمِيلٌ', 'الجَوُّ'], answerWords: ['الجَوُّ', 'جَمِيلٌ'], translation: 'Cuaca itu indah.', explanation: 'الجَوُّ adalah mubtada’ marfu’ dan جَمِيلٌ adalah khabar marfu’.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Siswa menulis tugas”.', words: ['الوَاجِبَ', 'يَكْتُبُ', 'الطَّالِبُ'], answerWords: ['يَكْتُبُ', 'الطَّالِبُ', 'الوَاجِبَ'], translation: 'Siswa menulis tugas.', explanation: 'يَكْتُبُ adalah fi’il mudhari’ marfu’, الطَّالِبُ adalah fa’il, dan الوَاجِبَ adalah maf’ul bih.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Tamu duduk di kamar”.', words: ['فِي', 'الغُرْفَةِ', 'جَلَسَ', 'الضَّيْفُ'], answerWords: ['جَلَسَ', 'الضَّيْفُ', 'فِي', 'الغُرْفَةِ'], translation: 'Tamu duduk di kamar.', explanation: 'الضَّيْفُ adalah fa’il marfu’. الغُرْفَةِ majrur karena didahului huruf jar فِي.' },
+    { prompt: 'Susun kata menjadi kalimat yang berarti “Orang beriman tidak akan melalaikan kewajibannya”.', words: ['وَاجِبَهُ', 'المُؤْمِنُ', 'لَنْ', 'يُهْمِلَ'], answerWords: ['لَنْ', 'يُهْمِلَ', 'المُؤْمِنُ', 'وَاجِبَهُ'], translation: 'Orang beriman tidak akan melalaikan kewajibannya.', explanation: 'لَنْ menashabkan يُهْمِلَ. المُؤْمِنُ adalah fa’il marfu’, sedangkan وَاجِبَهُ adalah maf’ul bih manshub dan هُ merupakan mudhaf ilaih dalam bentuk dhamir.' },
+  ],
+  detective: [
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'جَاءَ الطَّالِبَ', options: ['الطَّالِبَ seharusnya الطَّالِبُ karena menjadi fa’il.', 'الطَّالِبَ seharusnya الطَّالِبِ karena didahului huruf jar.'], answerIndex: 0, correctDisplay: 'جَاءَ الطَّالِبُ', explanation: 'Kata الطَّالِبُ adalah pelaku dari جَاءَ, sehingga menjadi fa’il marfu’. Tanda rafa’ isim mufrad adalah dhammah.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'رَأَيْتُ الطَّالِبُ', options: ['الطَّالِبُ seharusnya الطَّالِبَ karena menjadi maf’ul bih.', 'الطَّالِبُ seharusnya الطَّالِبِ karena menjadi mudhaf ilaih.'], answerIndex: 0, correctDisplay: 'رَأَيْتُ الطَّالِبَ', explanation: 'الطَّالِبَ adalah objek yang dilihat, yaitu maf’ul bih. Maf’ul bih berstatus manshub dengan fathah.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'مَرَرْتُ بِالطَّالِبُ', options: ['الطَّالِبُ seharusnya الطَّالِبَ karena menjadi objek.', 'الطَّالِبُ seharusnya الطَّالِبِ karena didahului huruf jar بِ.'], answerIndex: 1, correctDisplay: 'مَرَرْتُ بِالطَّالِبِ', explanation: 'بِ adalah huruf jar. Isim sesudah huruf jar menjadi majrur, sehingga bentuk yang benar adalah الطَّالِبِ.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'لَمْ يَكْتُبُ خَالِدٌ', options: ['يَكْتُبُ seharusnya يَكْتُبْ karena لَمْ menjazmkan fi’il mudhari’.', 'يَكْتُبُ seharusnya يَكْتُبَ karena لَمْ menashabkan fi’il mudhari’.'], answerIndex: 0, correctDisplay: 'لَمْ يَكْتُبْ خَالِدٌ', explanation: 'لَمْ adalah amil jazm. Fi’il mudhari’ setelahnya menjadi majzum; tanda jazm pada يَكْتُبْ adalah sukun.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'إِنَّ الطَّالِبُ مُجْتَهِدٌ', options: ['الطَّالِبُ seharusnya الطَّالِبَ karena menjadi isim إِنَّ.', 'مُجْتَهِدٌ seharusnya مُجْتَهِدًا karena khabar إِنَّ manshub.'], answerIndex: 0, correctDisplay: 'إِنَّ الطَّالِبَ مُجْتَهِدٌ', explanation: 'إِنَّ menashabkan isimnya dan merafa’kan khabarnya. Karena itu الطَّالِبَ manshub, sedangkan مُجْتَهِدٌ marfu’.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'كَانَ الجَوُّ جَمِيلٌ', options: ['الجَوُّ seharusnya الجَوَّ karena isim kāna manshub.', 'جَمِيلٌ seharusnya جَمِيلًا karena khabar kāna manshub.'], answerIndex: 1, correctDisplay: 'كَانَ الجَوُّ جَمِيلًا', explanation: 'Isim kāna tetap marfu’ yaitu الجَوُّ, sedangkan khabar kāna manshub yaitu جَمِيلًا.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'لَنْ يَذْهَبُ عَلِيٌّ', options: ['يَذْهَبُ seharusnya يَذْهَبَ karena لَنْ menashabkan fi’il mudhari’.', 'يَذْهَبُ seharusnya يَذْهَبْ karena لَنْ menjazmkan fi’il mudhari’.'], answerIndex: 0, correctDisplay: 'لَنْ يَذْهَبَ عَلِيٌّ', explanation: 'لَنْ merupakan amil nashab, bukan amil jazm. Karena itu fi’il mudhari’ يَذْهَبَ menjadi manshub dengan fathah.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'الكِتَابَ جَدِيدٌ', options: ['الكِتَابَ seharusnya الكِتَابُ karena menjadi mubtada’.', 'جَدِيدٌ seharusnya جَدِيدًا karena khabar selalu manshub.'], answerIndex: 0, correctDisplay: 'الكِتَابُ جَدِيدٌ', explanation: 'Dalam jumlah ismiyah ini, الكِتَابُ menjadi mubtada’ dan جَدِيدٌ menjadi khabar. Hukum asal keduanya marfu’.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'فِي المَدْرَسَةُ طُلَّابٌ', options: ['المَدْرَسَةُ seharusnya المَدْرَسَةَ karena maf’ul bih.', 'المَدْرَسَةُ seharusnya المَدْرَسَةِ karena didahului huruf jar فِي.'], answerIndex: 1, correctDisplay: 'فِي المَدْرَسَةِ طُلَّابٌ', explanation: 'فِي adalah huruf jar yang menyebabkan isim sesudahnya menjadi majrur. Karena itu bentuk yang benar adalah المَدْرَسَةِ.' },
+    { prompt: 'Temukan perbaikan yang tepat untuk kesalahan pada kalimat berikut.', sentence: 'لِيَجْتَهِدُ الطَّالِبُ', options: ['يَجْتَهِدُ seharusnya يَجْتَهِدْ karena لَامُ الأَمْرِ menjazmkan fi’il mudhari’.', 'يَجْتَهِدُ seharusnya يَجْتَهِدَ karena لَامُ الأَمْرِ menashabkan fi’il mudhari’.'], answerIndex: 0, correctDisplay: 'لِيَجْتَهِدْ الطَّالِبُ', explanation: 'لَامُ الأَمْرِ adalah amil jazm. Fi’il mudhari’ sesudahnya menjadi majzum dengan sukun: يَجْتَهِدْ.' },
+  ],
+  timer: [
+    { prompt: 'Apa tanda rafa’ asli untuk isim mufrad?', sentence: 'جَاءَ الطَّالِبُ', target: 'الطَّالِبُ', options: ['Dhammah', 'Fathah', 'Kasrah', 'Sukun'], answerIndex: 0, explanation: 'Tanda rafa’ asli untuk isim mufrad adalah dhammah, seperti pada الطَّالِبُ sebagai fa’il.' },
+    { prompt: 'Apa kedudukan kata yang ditandai?', sentence: 'أَكَلَ الوَلَدُ التُّفَّاحَةَ', target: 'الوَلَدُ', options: ['Maf’ul bih', 'Fa’il', 'Mubtada’', 'Khabar'], answerIndex: 1, explanation: 'الوَلَدُ adalah fa’il karena menjadi pelaku dari أَكَلَ. Fa’il berstatus marfu’.' },
+    { prompt: 'Apa hukum kata setelah huruf jar بِ?', sentence: 'كَتَبْتُ بِالقَلَمِ', target: 'القَلَمِ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 2, explanation: 'القَلَمِ adalah isim majrur karena didahului huruf jar بِ. Tanda aslinya kasrah.' },
+    { prompt: 'Apa pengaruh لَنْ terhadap fi’il mudhari’?', sentence: 'لَنْ أَتَأَخَّرَ', target: 'أَتَأَخَّرَ', options: ['Menjadikannya marfu’', 'Menjadikannya manshub', 'Menjadikannya majrur', 'Menjadikannya majzum'], answerIndex: 1, explanation: 'لَنْ adalah amil nashab yang menjadikan fi’il mudhari’ manshub, biasanya dengan fathah.' },
+    { prompt: 'Apa pengaruh لَمْ terhadap fi’il mudhari’?', sentence: 'لَمْ يَحْضُرْ أَحْمَدُ', target: 'يَحْضُرْ', options: ['Menjadikannya marfu’', 'Menjadikannya manshub', 'Menjadikannya majrur', 'Menjadikannya majzum'], answerIndex: 3, explanation: 'لَمْ menjazmkan fi’il mudhari’. Tanda jazm pada contoh ini adalah sukun.' },
+    { prompt: 'Bagaimana hukum isim setelah إِنَّ?', sentence: 'إِنَّ المُعَلِّمَ مُخْلِصٌ', target: 'المُعَلِّمَ', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'المُعَلِّمَ adalah isim إِنَّ dan berstatus manshub. Khabar إِنَّ tetap marfu’.' },
+    { prompt: 'Bagaimana hukum khabar كَانَ?', sentence: 'كَانَ الجَوُّ جَمِيلًا', target: 'جَمِيلًا', options: ['Marfu’', 'Manshub', 'Majrur', 'Majzum'], answerIndex: 1, explanation: 'جَمِيلًا adalah khabar kāna. Khabar kāna berstatus manshub.' },
+    { prompt: 'Kata manakah yang menjadi mubtada’?', sentence: 'الجَوُّ جَمِيلٌ', options: ['الجَوُّ', 'جَمِيلٌ', 'Tidak ada mubtada’', 'Keduanya huruf'], answerIndex: 0, explanation: 'الجَوُّ adalah pokok pembicaraan (mubtada’), sedangkan جَمِيلٌ adalah khabar yang menyempurnakan makna.' },
+    { prompt: 'Apa tanda nashab asli untuk isim mufrad?', sentence: 'رَأَيْتُ الطَّالِبَ', target: 'الطَّالِبَ', options: ['Dhammah', 'Fathah', 'Kasrah', 'Sukun'], answerIndex: 1, explanation: 'Tanda nashab asli untuk isim mufrad adalah fathah, seperti pada الطَّالِبَ sebagai maf’ul bih.' },
+    { prompt: 'Apa kedudukan kata yang ditandai?', sentence: 'يَكْتُبُ الطَّالِبُ الدَّرْسَ', target: 'الدَّرْسَ', options: ['Fa’il', 'Mubtada’', 'Maf’ul bih', 'Mudhaf ilaih'], answerIndex: 2, explanation: 'الدَّرْسَ adalah maf’ul bih, yaitu objek yang dikenai pekerjaan menulis. Hukum asalnya manshub.' },
+  ],
+}
